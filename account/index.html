@@ -95,6 +95,7 @@
     .device-card { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #f8fafc; }
     .device-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .device-title strong { font-size: 17px; }
+    .device-endpoint { margin: 6px 0 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
     .device-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .device-actions .button { width: auto; min-height: 40px; margin: 0; padding: 0 14px; }
     .device-actions .danger { background: #fee2e2; color: var(--danger); }
@@ -379,6 +380,10 @@
       var name = document.createElement("strong"); name.textContent = device.name;
       var state = document.createElement("span"); state.className = "status"; state.textContent = device.status === "active" ? "Активно" : "Приостановлено";
       row.append(name, state); card.appendChild(row);
+      if (device.endpointHost) {
+        var endpoint = document.createElement("p"); endpoint.className = "device-endpoint";
+        endpoint.textContent = "Сервер: " + device.endpointHost; card.appendChild(endpoint);
+      }
       var expiry = document.createElement("p");
       expiry.textContent = device.expiresAt ? "Доступ до " + new Date(device.expiresAt * 1000).toLocaleDateString("ru-RU", {day:"numeric",month:"long",year:"numeric"}) : "Срок пока не задан";
       card.appendChild(expiry);
