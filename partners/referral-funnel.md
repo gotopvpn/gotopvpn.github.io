@@ -17,6 +17,13 @@ checkout, and record paid payments/commission against the partner. The bot
 should retain the referrer across later sessions and show the applied code and
 discount. The browser website's existing `?ref=CODE` flow is a separate path.
 
+The bot can then show **Регистрация** (and **Купить подписку**) as buttons. On a
+user tap, open the existing TopVPN web app/Mini App at
+`https://topvpn.site/app/?ref=<PARTNER_CODE>`. The `referrals.js` asset reads
+`ref` and pre-fills the promo field. This explicit button avoids depending on
+Telegram auto-opening the Mini App. The code must also be sent to the API during
+signup/checkout, so attribution does not depend only on browser storage.
+
 If the user chooses to open the Mini App from the bot, pass the stored code in
 the `startapp` parameter too. Do not rely on browser local storage when the
 buyer continues in the bot.
