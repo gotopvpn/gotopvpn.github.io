@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Пользователи · TopVPN</title>
+  <link rel="stylesheet" href="/partners/style.css">
+  <style>
+    body {background:#f1f5f9;margin:0}
+    main {max-width:1050px;margin:auto;padding:20px 16px}
+    header,.row {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    h1 {font-size:28px;margin:0}
+    summary {cursor:pointer;font-weight:700;overflow-wrap:anywhere}
+    .referral-ui .entry {padding:16px 20px;margin:8px 0}
+    .entry summary span {font-weight:500;color:#475569;display:inline-block;margin-left:10px}
+    .entry[open] summary {margin-bottom:16px}
+    .entry .row {padding:8px 0;border-top:1px solid #e2e8f0}
+    .row input {flex:1;min-width:180px}
+    .row strong {overflow-wrap:anywhere}
+    .referral-ui .notice {position:sticky;top:8px;z-index:1;box-shadow:0 4px 18px #0f172a10}
+    #login {max-width:420px}
+    #list {overflow-wrap:anywhere}
+    #keyBox {border:0;border-radius:20px;max-width:min(90vw,540px);width:100%}
+    #keyBox::backdrop {background:#0f172a88}
+  </style>
+  <script defer src="/partners/common.js"></script>
+  <script defer src="/users/users.js?v=1"></script>
+</head>
+<body class="referral-ui">
+<main>
+  <header><h1>Пользователи</h1><nav id="nav" hidden>
+    <a href="/support/admin/" class="btn">Поддержка и партнёры</a>
+    <button class="secondary" id="exit">Выйти</button>
+  </nav></header>
+  <div id="notice" role="status" hidden></div>
+  <form id="login" class="card">
+    <label>Ключ администратора<input type="password" name="token" required autocomplete="current-password"></label>
+    <button>Войти</button>
+  </form>
+  <section id="work" hidden>
+    <details class="card" id="newUser">
+      <summary>Создать пользователя</summary>
+      <form id="create" autocomplete="off">
+        <div class="grid">
+          <label>Логин<input required name="username" maxlength="24" pattern="[A-Za-z][A-Za-z0-9_]{2,23}"></label>
+          <label>Пароль<input required name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128"></label>
+          <label>Telegram ID (необязательно)<input inputmode="numeric" name="telegramId" pattern="[0-9]{1,19}"></label>
+          <label>Промокод<input name="promoCode" maxlength="32"></label>
+          <label>Подписка до<input type="datetime-local" name="expiry"></label>
+          <label>Первое подключение<input name="device" maxlength="40" placeholder="Необязательно"></label>
+        </div>
+        <button>Создать</button>
+      </form>
+    </details>
+    <div class="row">
+      <input id="search" type="search" placeholder="Логин, почта, Telegram ID, промокод или устройство" aria-label="Поиск">
+      <select id="filter" aria-label="Подписка" style="width:auto">
+        <option value="">Все</option><option value="active">С подпиской</option>
+        <option value="expired">Без подписки</option><option value="suspended">Приостановлены</option>
+      </select>
+      <button class="secondary" id="reload">Обновить</button>
+    </div>
+    <p id="count"></p>
+    <div id="list"></div>
+  </section>
+  <dialog id="keyBox">
+    <h3 id="deviceName"></h3>
+    <div class="copy-row"><label>Ключ<input id="vpnKey" readonly></label><button data-copy>Скопировать</button></div>
+    <a class="btn" id="download">Скачать .conf</a>
+    <button class="secondary" id="close">Закрыть</button>
+  </dialog>
+</main>
+</body>
+</html>
