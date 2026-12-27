@@ -523,7 +523,13 @@
       if (!paymentId || !token) return;
       try {
         var data = await request("/payments/" + encodeURIComponent(paymentId), { headers: { "Authorization": "Bearer " + token } });
-        var labels = { paid: "Тестовая оплата прошла", created: "Ожидаем тестовую оплату", processing: "Тестовая оплата обрабатывается", expired: "Время оплаты истекло", canceled: "Оплата отменена" };
+        var labels = {
+          paid: data.payment.test ? "Тестовая оплата прошла" : "Оплата прошла",
+          created: data.payment.test ? "Ожидаем тестовую оплату" : "Ожидаем оплату",
+          processing: data.payment.test ? "Тестовая оплата обрабатывается" : "Оплата обрабатывается",
+          expired: "Время оплаты истекло",
+          canceled: "Оплата отменена"
+        };
         toast(labels[data.payment.status] || "Статус оплаты: " + data.payment.status);
         if (data.payment.fulfilled) {
           var refreshed = await request("/account", { headers: { "Authorization": "Bearer " + token } });
