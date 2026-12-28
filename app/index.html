@@ -31,8 +31,6 @@
   }
   .promo-row{display:flex;gap:8px;margin-top:8px}
   .promo-row input{flex:1;min-width:0;border:0;border-radius:14px;padding:14px;font-size:16px;text-transform:uppercase}
-  .promo-row button{width:auto;padding:12px;font-size:14px}
-  .promo-row button:disabled{opacity:.6}
   .tariffs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .tariff{
     background:var(--card);border:1px solid var(--border);border-radius:18px;
@@ -62,6 +60,7 @@
     padding:15px 18px;border-radius:16px;font-weight:800;font-size:16px;
     border:none;cursor:pointer;font-family:inherit;
   }
+  .btn:disabled{opacity:.65;cursor:default}
   .btn-white{background:#fff;color:var(--blue-2);box-shadow:0 8px 22px rgba(0,0,0,.18)}
   .btn-ghost{background:rgba(255,255,255,.14);border:1px solid var(--border);color:#fff}
   .btn + .btn{margin-top:10px}
@@ -90,7 +89,6 @@
     <label for="promo"><strong>Есть промокод?</strong></label>
     <div class="promo-row">
       <input id="promo" maxlength="32" autocomplete="off" spellcheck="false" placeholder="Промокод">
-      <button class="btn btn-white" type="submit">Применить</button>
     </div>
     <p class="note" id="promoStatus" role="status">Скидка действует на первую оплату.</p>
   </form>
@@ -177,11 +175,14 @@
   var promoStatus = document.getElementById("promoStatus");
   var appliedCode = "";
   var requestNumber = 0;
+  var promoTimer;
   var tariffs = Array.from(document.querySelectorAll(".tariff"));
   var original = tariffs.map(function(card){ return card.innerHTML; });
   function clearPromo(){
+    clearTimeout(promoTimer);
     requestNumber++;
     appliedCode = "";
+    document.getElementById("connectBtn").disabled = Boolean(promo.value.trim());
     tariffs.forEach(function(card, i){card.innerHTML = original[i];});
     promoStatus.textContent = "Скидка действует на первую оплату.";
   }
@@ -216,12 +217,19 @@
         card.querySelector(".per").textContent = "≈ " + Math.round(total / term) + " ₽/мес";
       });
       appliedCode = code;
+      document.getElementById("connectBtn").disabled = false;
       promoStatus.textContent = "Промокод " + code + " применён. Бот подтвердит цену для вашего аккаунта.";
     } catch (error) {
       if (current === requestNumber) promoStatus.textContent = error.message || "Не удалось проверить промокод.";
     }
   }
-  promo.addEventListener("input", clearPromo);
+  promo.addEventListener("input", function(){
+    clearPromo();
+    if (promo.value.trim()) {
+      promoStatus.textContent = "Проверяем промокод…";
+      promoTimer = setTimeout(applyPromo, 350);
+    }
+  });
   document.getElementById("promoForm").addEventListener("submit", function(event){
     event.preventDefault();
     applyPromo();
@@ -283,7 +291,7 @@
     if (!months) { notify("Выберите тариф"); return; }
     if (!isRenew && !os) { notify("Выберите устройство"); return; }
 
-    if (promo.value.trim() && !appliedCode) { notify("Сначала примените промокод"); return; }
+    if (promo.value.trim() && !appliedCode) return;
     var param = "buy_" + months + "_" + os + (appliedCode ? "_ref_" + appliedCode : "");
     var link = "https://t.me/GetTopVPN_bot?start=" + param;
 
