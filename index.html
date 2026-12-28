@@ -150,7 +150,7 @@
       <div class="p-6 bg-white rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition">
         <div class="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center text-3xl mb-4">📲</div>
         <h3 class="text-xl font-bold mb-3">Получите доступ</h3>
-        <p class="text-slate-600 leading-relaxed">После оплаты ключ и файл настроек появятся в личном кабинете.</p>
+        <p class="text-slate-600 leading-relaxed">После подтверждения привязки счёта ключ и файл настроек появятся в личном кабинете.</p>
       </div>
       <div class="p-6 bg-white rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition">
         <div class="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center text-3xl mb-4">🚀</div>
@@ -434,6 +434,7 @@
         promoHint.className = "mt-2 text-sm text-green-700";
         if (!selectedMonths) return;
         currentQuote = data.quote;
+        recurringConsent.checked = false;
         var estimatedDate = new Date(Date.now() + 7 * 86400 * 1000).toLocaleDateString("ru-RU");
         var first = data.quote.trialAvailable ? "Сегодня: 0 ₽. Через 7 дней после привязки, ориентировочно " + estimatedDate + ": " : "После привязки счёта: ";
         document.getElementById("purchaseTotal").textContent = first + data.quote.amount.toLocaleString("ru-RU") + " ₽; далее каждые " + selectedMonths + " мес. — " + data.quote.baseAmount.toLocaleString("ru-RU") + " ₽. Точную дату покажем в кабинете.";
