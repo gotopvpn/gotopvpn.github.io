@@ -379,17 +379,26 @@
     var promoHint = document.getElementById("promoCodeHint");
     var quoteSequence = 0;
     var referralCode = window.TopVPNReferral ? window.TopVPNReferral.code : "";
+    var incomingCode = (new URLSearchParams(location.search).get("ref") || "").trim().toUpperCase();
+    if (/^[A-Z0-9][A-Z0-9_-]{2,31}$/.test(incomingCode)) referralCode = incomingCode;
     promoInput.value = referralCode;
     async function refreshQuote() {
       var sequence = ++quoteSequence;
-      if (!selectedMonths) return;
-      document.getElementById("purchaseTotal").textContent = "Проверяем стоимость…";
+      if (!selectedMonths && !promoInput.value.trim()) return;
+      if (selectedMonths) document.getElementById("purchaseTotal").textContent = "Проверяем стоимость…";
       try {
         var data = await request("/payments/quote", {method:"POST", headers:Object.assign({"Content-Type":"application/json"}, token ? {Authorization:"Bearer " + token} : {}),
-          body:JSON.stringify({months:Number(selectedMonths),promoCode:promoInput.value.trim(),referralCode:referralCode})});
+          body:JSON.stringify({months:Number(selectedMonths || 1),promoCode:promoInput.value.trim(),referralCode:referralCode})});
         if (sequence !== quoteSequence) return;
         promoHint.textContent = data.quote.promoCode ? "Промокод " + data.quote.promoCode + (data.quote.discountPercent ? ": скидка " + data.quote.discountPercent + "%" : " применён") : "Без промокода";
+        if (data.quote.discountByMonths && !selectedMonths) {
+          promoHint.textContent = "Промокод " + promoInput.value.trim().toUpperCase() + " на первую оплату: " +
+            [1, 3, 6, 12].map(function (months) {
+              return months + " мес. −" + data.quote.discountByMonths[months] + "%";
+            }).join(" · ");
+        }
         promoHint.className = "mt-2 text-sm text-green-700";
+        if (!selectedMonths) return;
         document.getElementById("purchaseTotal").textContent = "К оплате: " + data.quote.amount.toLocaleString("ru-RU") + " ₽";
       } catch (error) {
         if (sequence !== quoteSequence) return;
@@ -398,9 +407,11 @@
         document.getElementById("purchaseTotal").textContent = "";
       }
     }
+    if (referralCode) refreshQuote();
     document.getElementById("applyPromoCode").addEventListener("click", refreshQuote);
     promoInput.addEventListener("input", function () {
       quoteSequence++;
+      referralCode = "";
       document.getElementById("purchaseTotal").textContent = "";
       promoHint.textContent = "Нажмите «Применить», чтобы проверить промокод.";
       promoHint.className = "mt-2 text-sm text-slate-500";

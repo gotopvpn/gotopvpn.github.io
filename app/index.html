@@ -29,6 +29,10 @@
     background:var(--card);border:1px solid var(--border);
     border-radius:20px;padding:16px;backdrop-filter:blur(6px);
   }
+  .promo-row{display:flex;gap:8px;margin-top:8px}
+  .promo-row input{flex:1;min-width:0;border:0;border-radius:14px;padding:14px;font-size:16px;text-transform:uppercase}
+  .promo-row button{width:auto;padding:12px;font-size:14px}
+  .promo-row button:disabled{opacity:.6}
   .tariffs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .tariff{
     background:var(--card);border:1px solid var(--border);border-radius:18px;
@@ -82,6 +86,14 @@
     <div class="tariff" data-months="6"><span class="badge">−11%</span><div class="term">6 месяцев</div><div class="price">1600 ₽</div><div class="per">≈ 267 ₽/мес</div></div>
     <div class="tariff" data-months="12"><span class="badge">−17%</span><div class="term">12 месяцев</div><div class="price">3000 ₽</div><div class="per">250 ₽/мес</div></div>
   </div>
+  <form id="promoForm" style="margin-top:20px">
+    <label for="promo"><strong>Есть промокод?</strong></label>
+    <div class="promo-row">
+      <input id="promo" maxlength="32" autocomplete="off" spellcheck="false" placeholder="Промокод">
+      <button class="btn btn-white" type="submit">Применить</button>
+    </div>
+    <p class="note" id="promoStatus" role="status">Скидка действует на первую оплату.</p>
+  </form>
 </section>
 
 <section id="osSection">
@@ -161,6 +173,69 @@
     document.getElementById("connectNote").textContent = "Счёт придёт в чат с ботом. Срок добавится к текущему.";
   }
 
+  var promo = document.getElementById("promo");
+  var promoStatus = document.getElementById("promoStatus");
+  var appliedCode = "";
+  var requestNumber = 0;
+  var tariffs = Array.from(document.querySelectorAll(".tariff"));
+  var original = tariffs.map(function(card){ return card.innerHTML; });
+  function clearPromo(){
+    requestNumber++;
+    appliedCode = "";
+    tariffs.forEach(function(card, i){card.innerHTML = original[i];});
+    promoStatus.textContent = "Скидка действует на первую оплату.";
+  }
+  async function applyPromo(){
+    clearPromo();
+    var code = promo.value.trim().toUpperCase();
+    if (!code) return;
+    var current = requestNumber;
+    promoStatus.textContent = "Проверяем промокод…";
+    try {
+      var response = await fetch("/api/account/v1/payments/quote", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({months:1, promoCode:code})
+      });
+      var data = await response.json();
+      if (current !== requestNumber) return;
+      if (!response.ok) throw new Error(data.message || "Проверьте промокод");
+      var discounts = data.quote.discountByMonths;
+      tariffs.forEach(function(card){
+        var term = Number(card.dataset.months);
+        var percent = discounts[term];
+        var base = Number(card.querySelector(".price").textContent.split(" ")[0]);
+        var total = Math.round(base * (100 - percent) / 100);
+        var badge = card.querySelector(".badge");
+        if (!badge) {
+          badge = document.createElement("span");
+          badge.className = "badge";
+          card.prepend(badge);
+        }
+        badge.textContent = "−" + percent + "%";
+        card.querySelector(".price").textContent = total + " ₽";
+        card.querySelector(".per").textContent = "≈ " + Math.round(total / term) + " ₽/мес";
+      });
+      appliedCode = code;
+      promoStatus.textContent = "Промокод " + code + " применён. Бот подтвердит цену для вашего аккаунта.";
+    } catch (error) {
+      if (current === requestNumber) promoStatus.textContent = error.message || "Не удалось проверить промокод.";
+    }
+  }
+  promo.addEventListener("input", clearPromo);
+  document.getElementById("promoForm").addEventListener("submit", function(event){
+    event.preventDefault();
+    applyPromo();
+  });
+  function readStartCode(){
+    var start = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || sp || "";
+    if (start.startsWith("ref_") && !promo.value) {
+      promo.value = start.slice(4);
+      applyPromo();
+    }
+  }
+  readStartCode();
+  if (telegramSdk) telegramSdk.addEventListener("load", readStartCode);
+
   function findParent(node, cls){
     while (node && node !== document) {
       if (node.nodeType === 1 && node.classList && node.classList.contains(cls)) return node;
@@ -208,7 +283,8 @@
     if (!months) { notify("Выберите тариф"); return; }
     if (!isRenew && !os) { notify("Выберите устройство"); return; }
 
-    var param = "buy_" + months + "_" + os;
+    if (promo.value.trim() && !appliedCode) { notify("Сначала примените промокод"); return; }
+    var param = "buy_" + months + "_" + os + (appliedCode ? "_ref_" + appliedCode : "");
     var link = "https://t.me/GetTopVPN_bot?start=" + param;
 
     if (tg && typeof tg.openTelegramLink === "function") {
