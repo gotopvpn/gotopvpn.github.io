@@ -122,7 +122,7 @@
           </div>
           <label class="flex items-start gap-3 mb-5 text-sm leading-relaxed text-slate-600">
             <input id="recurringConsent" type="checkbox" class="mt-1 shrink-0" />
-            <span>Согласен привязать счёт СБП и оформить подписку с автопродлением. Первые 7 дней бесплатны; затем спишется стоимость выбранного тарифа. Промокод действует только на первое списание. Отменить автопродление можно в кабинете до списания.</span>
+            <span id="recurringTermsText">Согласен привязать счёт СБП и оформить подписку с автопродлением. Промокод действует только на первое списание. Отменить автопродление можно в кабинете до списания.</span>
           </label>
           <div id="registrationMessage" class="hidden mb-4 rounded-2xl px-4 py-3 text-sm font-semibold" role="status"></div>
           <button id="registrationSubmit" type="submit" disabled
@@ -435,7 +435,9 @@
         if (!selectedMonths) return;
         currentQuote = data.quote;
         var estimatedDate = new Date(Date.now() + 7 * 86400 * 1000).toLocaleDateString("ru-RU");
-        document.getElementById("purchaseTotal").textContent = "Сегодня: 0 ₽. Через 7 дней после привязки, ориентировочно " + estimatedDate + ": " + data.quote.amount.toLocaleString("ru-RU") + " ₽; далее каждые " + selectedMonths + " мес. — " + data.quote.baseAmount.toLocaleString("ru-RU") + " ₽. Точную дату покажем в кабинете.";
+        var first = data.quote.trialAvailable ? "Сегодня: 0 ₽. Через 7 дней после привязки, ориентировочно " + estimatedDate + ": " : "После привязки счёта: ";
+        document.getElementById("purchaseTotal").textContent = first + data.quote.amount.toLocaleString("ru-RU") + " ₽; далее каждые " + selectedMonths + " мес. — " + data.quote.baseAmount.toLocaleString("ru-RU") + " ₽. Точную дату покажем в кабинете.";
+        document.getElementById("recurringTermsText").textContent = "Согласен привязать счёт СБП и оформить подписку с автопродлением. " + (data.quote.trialAvailable ? "Первые 7 дней бесплатны. " : "Пробный период уже использован; первое списание — после привязки. ") + "Промокод действует только на первое списание. Отменить автопродление можно в кабинете до списания.";
       } catch (error) {
         if (sequence !== quoteSequence) return;
         promoInvalid = Boolean(promoInput.value.trim());
@@ -686,7 +688,7 @@
         var payment = await request("/recurring", {
           method: "POST",
           headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
-          body: JSON.stringify({ months: Number(selectedMonths), deviceName: deviceNameInput.value.trim() || "Основное подключение", promoCode: promoInput.value.trim(), referralCode: referralCode, consent: true, expectedFirstAmount: currentQuote.amount, expectedRegularAmount: currentQuote.baseAmount })
+          body: JSON.stringify({ months: Number(selectedMonths), deviceName: deviceNameInput.value.trim() || "Основное подключение", promoCode: promoInput.value.trim(), referralCode: referralCode, consent: true, expectedFirstAmount: currentQuote.amount, expectedRegularAmount: currentQuote.baseAmount, expectedTrialAvailable: currentQuote.trialAvailable })
         });
         if (!payment.subscription || !payment.subscription.payUrl) throw new Error("missing_pay_url");
         window.location.assign(payment.subscription.payUrl);

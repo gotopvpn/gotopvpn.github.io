@@ -341,11 +341,16 @@
         if (sub.payUrl) bind.href = sub.payUrl;
         cancel.classList.toggle("hidden", ["binding", "trial", "active"].indexOf(sub.status) < 0);
         if (sub.status === "binding") {
-          text.textContent = "Подтвердите бесплатную привязку счёта в банке. После этого начнутся 7 бесплатных дней.";
+          text.textContent = sub.trialEligible ? "Подтвердите бесплатную привязку счёта в банке. После этого начнутся 7 бесплатных дней." : "Подтвердите привязку счёта в банке. После этого начнётся первое списание.";
+          recurringTimer = setTimeout(loadAccount, 10000);
+        } else if (sub.billingStatus === "failed" || sub.billingStatus === "review") {
+          text.textContent = sub.billingStatus === "failed" ? "Банк отклонил списание. Обратитесь в поддержку, чтобы восстановить оплату." : "Списание проверяется. Обратитесь в поддержку для уточнения статуса.";
+        } else if (sub.status === "trial" && !sub.trialReady) {
+          text.textContent = "Счёт привязан, подключение подготавливается. Обновите кабинет через несколько секунд.";
           recurringTimer = setTimeout(loadAccount, 10000);
         } else if (sub.status === "trial" || sub.status === "active") {
           var date = new Date(sub.nextChargeAt * 1000).toLocaleDateString("ru-RU");
-          var amount = sub.status === "trial" ? sub.firstAmount : sub.regularAmount;
+          var amount = sub.firstCharge ? sub.firstAmount : sub.regularAmount;
           text.textContent = "Следующее списание: " + date + ", " + amount + " ₽. Далее каждые " + sub.months + " мес. — " + sub.regularAmount + " ₽.";
         } else if (sub.status === "cancel_pending") {
           text.textContent = "Отмена отправлена в банк. Ждём подтверждения; ранее отправленное списание может завершиться.";
