@@ -289,7 +289,7 @@
     var base = {"1":300,"3":850,"6":1600,"12":3000}[months];
     if (!card || !base) return;
     var first = card.querySelector('.price').textContent.trim();
-    target.textContent = "Сегодня: 0 ₽. Через 7 дней после привязки: " + first + "; далее каждые " + months + " мес. — " + base + " ₽. Бот покажет условия и попросит подтверждение.";
+    target.textContent = "Сегодня: 0 ₽. После бесплатного периода: " + first + "; далее каждые " + months + " мес. — " + base + " ₽. Бот покажет условия и попросит подтверждение.";
   }
   bindPicker("tariffs", "tariff", "data-months", function(v){ months = v; showTrialPrice(); });
 
