@@ -92,7 +92,7 @@
     </div>
     <p class="note" id="promoStatus" role="status">Скидка действует на первую оплату.</p>
   </form>
-  <p class="note" id="trialTerms">При первой подписке — 7 дней бесплатно после привязки счёта СБП. Затем спишется выбранный тариф; скидка по промокоду действует только на первое списание. Автопродление можно отменить в кабинете до списания.</p>
+  <p class="note" id="trialTerms" hidden>При первой подписке — 7 дней бесплатно после привязки счёта СБП. Затем спишется выбранный тариф; скидка по промокоду действует только на первое списание. Автопродление можно отменить в кабинете до списания.</p>
   <p class="note" id="trialPrice" role="status"></p>
 </section>
 
@@ -271,9 +271,20 @@
     });
   }
 
+  var recurringAvailable = false;
+  if (!isRenew) {
+    fetch("/api/account/v1/payments/quote", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({months: 1})
+    }).then(function (response) { return response.json(); }).then(function (data) {
+      recurringAvailable = Boolean(data.quote && data.quote.recurringAvailable);
+      document.getElementById("trialTerms").hidden = !recurringAvailable;
+      showTrialPrice();
+    }).catch(function () {});
+  }
+
   function showTrialPrice(){
     var target = document.getElementById("trialPrice");
-    if (isRenew || !months) { target.textContent = ""; return; }
+    if (!recurringAvailable || !months) { target.textContent = ""; return; }
     var card = document.querySelector('.tariff[data-months="' + months + '"]');
     var base = {"1":300,"3":850,"6":1600,"12":3000}[months];
     if (!card || !base) return;

@@ -323,7 +323,7 @@
       renderEmail(account);
       renderDevices(account);
       setView("account");
-      loadRecurring();
+      if (account.recurringAvailable) loadRecurring();
     }
     async function loadRecurring() {
       clearTimeout(recurringTimer);
