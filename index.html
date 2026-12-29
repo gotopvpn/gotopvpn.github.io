@@ -78,10 +78,10 @@
 
           <div class="mb-7" id="sitePasswordBlock">
             <label for="sitePassword" class="block font-bold mb-2">Пароль</label>
-            <input id="sitePassword" type="password" autocomplete="new-password" minlength="8" maxlength="128"
+            <input id="sitePassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" aria-describedby="sitePasswordHint"
                    placeholder="Не менее 8 символов"
                    class="w-full h-14 rounded-2xl border-2 border-slate-200 px-4 outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-100 transition" />
-            <div class="min-h-5 mt-2 text-sm text-slate-500">Понадобится для входа в кабинет с другого устройства</div>
+            <div id="sitePasswordHint" class="min-h-5 mt-2 text-sm text-slate-500" aria-live="polite">Пароль должен содержать не менее 8 символов. Он понадобится для входа в кабинет.</div>
           </div>
 
           <div class="mb-7" id="deviceNameBlock">
@@ -494,6 +494,11 @@
 
     function updateSubmit() {
       var username = normalizeUsername(usernameInput.value);
+      var passwordTooShort = !token && passwordInput.value.length > 0 && passwordInput.value.length < 8;
+      var passwordHint = document.getElementById("sitePasswordHint");
+      passwordHint.textContent = passwordTooShort ? "Пароль слишком короткий — нужно не менее 8 символов" : "Пароль должен содержать не менее 8 символов. Он понадобится для входа в кабинет.";
+      passwordHint.className = "min-h-5 mt-2 text-sm " + (passwordTooShort ? "text-red-600" : "text-slate-500");
+      passwordInput.setAttribute("aria-invalid", passwordTooShort ? "true" : "false");
       var missing = [];
       if (!username || checkedUsername !== username) missing.push("свободное имя");
       if (!token && passwordInput.value.length < 8) missing.push("пароль");
