@@ -8,7 +8,9 @@
 
 Ключ уже создан. Публичный contract key: `8cougM3kwBLofoGUviWkLeDBYBtPY6jhbCrR9DfoUnxM`.
 
-Локальный адрес, который `fdev` будет обслуживать после публикации файлов:
+Сайт опубликован в Freenet. Версия контракта: `1798538714`.
+
+Локальный адрес на Mac (доступен, когда Freenet запущен):
 
 ```text
 http://127.0.0.1:7509/v1/contract/web/8cougM3kwBLofoGUviWkLeDBYBtPY6jhbCrR9DfoUnxM/
@@ -24,6 +26,6 @@ fdev website publish ./freenet-site/ --key topvpn
 
 Приватный ключ хранится на Mac в `~/Library/Application Support/freenet/website-keys/topvpn.toml`. Его нужно сохранить в надёжном месте: без него публикацию нельзя будет обновлять. Не добавляйте этот файл в Git.
 
-Инициализация ключа выполнена, но файлы сайта ещё не опубликованы.
+Для внешнего доступа создай share link на `https://freenet.org/open/`, вставив туда локальный URL и выбрав вариант «Для всех». Для обновления публикации используй `fdev website update ./freenet-site/ --key topvpn`.
 
 Перед публикацией проверьте архив: держим страницу компактной, не подключаем CDN и не размещаем пользовательские данные или секреты.
