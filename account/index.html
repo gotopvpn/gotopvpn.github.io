@@ -251,6 +251,12 @@
         <p id="telegramLinkResult" class="hidden"></p>
       </section>
 
+      <section class="panel hidden" id="recurringPanel" style="margin-top:16px">
+        <h2>Автопродление</h2>
+        <p id="recurringStatus"></p>
+        <a class="button secondary hidden" id="recurringBind" rel="noopener">Продолжить привязку счёта</a>
+        <button class="button secondary hidden" id="recurringCancel" type="button">Отменить автопродление</button>
+      </section>
       <div class="actions">
         <button class="button ghost" id="forgetButton" type="button">Выйти на этом устройстве</button>
       </div>
@@ -266,6 +272,7 @@
     var API = location.hostname === "gotopvpn.github.io" ? "https://topvpn.site/api/account/v1" : "/api/account/v1";
     var TOKEN_KEY = "topvpn_account_token";
     var token = "";
+    var recurringTimer = null;
     var loadingView = document.getElementById("loadingView");
     var registerView = document.getElementById("registerView");
     var accountView = document.getElementById("accountView");
@@ -316,7 +323,52 @@
       renderEmail(account);
       renderDevices(account);
       setView("account");
+      if (account.recurringAvailable) loadRecurring();
     }
+    async function loadRecurring() {
+      clearTimeout(recurringTimer);
+      if (!token) return;
+      try {
+        var data = await request("/recurring", {headers:{"Authorization":"Bearer " + token}});
+        var sub = data.subscription;
+        var panel = document.getElementById("recurringPanel");
+        panel.classList.toggle("hidden", !sub);
+        if (!sub) return;
+        var text = document.getElementById("recurringStatus");
+        var bind = document.getElementById("recurringBind");
+        var cancel = document.getElementById("recurringCancel");
+        bind.classList.toggle("hidden", sub.status !== "binding" || !sub.payUrl);
+        if (sub.payUrl) bind.href = sub.payUrl;
+        cancel.classList.toggle("hidden", ["binding", "trial", "active"].indexOf(sub.status) < 0);
+        if (sub.status === "binding") {
+          text.textContent = sub.trialEligible ? "Подтвердите бесплатную привязку счёта в банке. После этого начнутся 7 бесплатных дней." : "Подтвердите привязку счёта в банке. После этого начнётся первое списание.";
+          recurringTimer = setTimeout(loadAccount, 10000);
+        } else if (sub.billingStatus === "failed" || sub.billingStatus === "review") {
+          text.textContent = sub.billingStatus === "failed" ? "Банк отклонил списание. Обратитесь в поддержку, чтобы восстановить оплату." : "Списание проверяется. Обратитесь в поддержку для уточнения статуса.";
+        } else if (sub.status === "trial" && !sub.trialReady) {
+          text.textContent = "Счёт привязан, подключение подготавливается. Обновите кабинет через несколько секунд.";
+          recurringTimer = setTimeout(loadAccount, 10000);
+        } else if (sub.status === "trial" || sub.status === "active") {
+          var date = new Date(sub.nextChargeAt * 1000).toLocaleDateString("ru-RU");
+          var amount = sub.firstCharge ? sub.firstAmount : sub.regularAmount;
+          text.textContent = "Следующее списание: " + date + ", " + amount + " ₽. Далее каждые " + sub.months + " мес. — " + sub.regularAmount + " ₽.";
+        } else if (sub.status === "cancel_pending") {
+          text.textContent = "Отмена отправлена в банк. Ждём подтверждения; ранее отправленное списание может завершиться.";
+          recurringTimer = setTimeout(loadRecurring, 10000);
+        } else {
+          text.textContent = "Автопродление отключено. Доступ сохранится до окончания оплаченного или пробного периода.";
+        }
+      } catch (_) { document.getElementById("recurringPanel").classList.add("hidden"); }
+    }
+    document.getElementById("recurringCancel").addEventListener("click", async function () {
+      if (!window.confirm("Отменить автопродление?")) return;
+      this.disabled = true;
+      try {
+        await request("/recurring/cancel", {method:"POST",headers:{"Authorization":"Bearer " + token,"Content-Type":"application/json"},body:"{}"});
+        await loadRecurring();
+      } catch (error) { toast(error.message || "Не удалось отменить автопродление"); }
+      finally { this.disabled = false; }
+    });
     function renderEmail(account) {
       var status = document.getElementById("emailStatus");
       var address = document.getElementById("accountEmail");

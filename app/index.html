@@ -92,6 +92,8 @@
     </div>
     <p class="note" id="promoStatus" role="status">Скидка действует на первую оплату.</p>
   </form>
+  <p class="note" id="trialTerms" hidden>При первой подписке — 7 дней бесплатно после привязки счёта СБП. Затем спишется выбранный тариф; скидка по промокоду действует только на первое списание. Автопродление можно отменить в кабинете до списания.</p>
+  <p class="note" id="trialPrice" role="status"></p>
 </section>
 
 <section id="osSection">
@@ -169,6 +171,7 @@
     document.getElementById("leadText").innerHTML = "Продление подписки.<br/>Выберите срок — счёт придёт в чат с ботом.";
     document.getElementById("connectBtn").textContent = "Продлить";
     document.getElementById("connectNote").textContent = "Счёт придёт в чат с ботом. Срок добавится к текущему.";
+    document.getElementById("trialTerms").style.display = "none";
   }
 
   var promo = document.getElementById("promo");
@@ -185,6 +188,7 @@
     document.getElementById("connectBtn").disabled = Boolean(promo.value.trim());
     tariffs.forEach(function(card, i){card.innerHTML = original[i];});
     promoStatus.textContent = "Скидка действует на первую оплату.";
+    showTrialPrice();
   }
   async function applyPromo(){
     clearPromo();
@@ -219,6 +223,7 @@
       appliedCode = code;
       document.getElementById("connectBtn").disabled = false;
       promoStatus.textContent = "Промокод " + code + " применён. Бот подтвердит цену для вашего аккаунта.";
+      showTrialPrice();
     } catch (error) {
       if (current === requestNumber) promoStatus.textContent = error.message || "Не удалось проверить промокод.";
     }
@@ -266,7 +271,27 @@
     });
   }
 
-  bindPicker("tariffs", "tariff", "data-months", function(v){ months = v; });
+  var recurringAvailable = false;
+  if (!isRenew) {
+    fetch("/api/account/v1/payments/quote", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({months: 1})
+    }).then(function (response) { return response.json(); }).then(function (data) {
+      recurringAvailable = Boolean(data.quote && data.quote.recurringAvailable);
+      document.getElementById("trialTerms").hidden = !recurringAvailable;
+      showTrialPrice();
+    }).catch(function () {});
+  }
+
+  function showTrialPrice(){
+    var target = document.getElementById("trialPrice");
+    if (!recurringAvailable || !months) { target.textContent = ""; return; }
+    var card = document.querySelector('.tariff[data-months="' + months + '"]');
+    var base = {"1":300,"3":850,"6":1600,"12":3000}[months];
+    if (!card || !base) return;
+    var first = card.querySelector('.price').textContent.trim();
+    target.textContent = "Сегодня: 0 ₽. Через 7 дней после привязки: " + first + "; далее каждые " + months + " мес. — " + base + " ₽. Бот покажет условия и попросит подтверждение.";
+  }
+  bindPicker("tariffs", "tariff", "data-months", function(v){ months = v; showTrialPrice(); });
 
   bindPicker("osGrid", "os", "data-os", function(v){
     os = v;

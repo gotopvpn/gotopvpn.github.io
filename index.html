@@ -120,13 +120,17 @@
             <p id="promoCodeHint" class="mt-2 text-sm text-slate-500" role="status">Скидка действует на первую оплату. Выберите тариф, чтобы увидеть цену.</p>
             <p id="purchaseTotal" class="mt-3 text-xl font-extrabold" aria-live="polite"></p>
           </div>
+          <label id="recurringTerms" class="hidden flex items-start gap-3 mb-5 text-sm leading-relaxed text-slate-600">
+            <input id="recurringConsent" type="checkbox" class="mt-1 shrink-0" />
+            <span id="recurringTermsText">Согласен привязать счёт СБП и оформить подписку с автопродлением. Промокод действует только на первое списание. Отменить автопродление можно в кабинете до списания.</span>
+          </label>
           <div id="registrationMessage" class="hidden mb-4 rounded-2xl px-4 py-3 text-sm font-semibold" role="status"></div>
           <button id="registrationSubmit" type="submit" disabled
                   class="w-full h-14 rounded-2xl bg-blue-600 text-white font-extrabold disabled:opacity-45 disabled:cursor-not-allowed hover:bg-blue-700 transition">
             Перейти к оплате
           </button>
           <p id="registrationReadiness" class="text-xs text-slate-500 text-center mt-3">Осталось заполнить: имя, пароль, название подключения, тариф</p>
-          <p class="text-xs text-slate-400 text-center mt-4">Оплата через СБП. Перед подтверждением проверьте сумму и условия.</p>
+          <p id="paymentHelp" class="text-xs text-slate-400 text-center mt-4">Оплата через СБП. Перед подтверждением проверьте сумму и условия.</p>
         </form>
       </div>
     </div>
@@ -146,7 +150,7 @@
       <div class="p-6 bg-white rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition">
         <div class="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center text-3xl mb-4">📲</div>
         <h3 class="text-xl font-bold mb-3">Получите доступ</h3>
-        <p class="text-slate-600 leading-relaxed">После оплаты ключ и файл настроек появятся в личном кабинете.</p>
+        <p class="text-slate-600 leading-relaxed">Ключ и файл настроек появятся в личном кабинете после активации доступа.</p>
       </div>
       <div class="p-6 bg-white rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition">
         <div class="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center text-3xl mb-4">🚀</div>
@@ -380,6 +384,8 @@
     var promoTimer;
     var promoPending = false;
     var promoInvalid = false;
+    var currentQuote = null;
+    var recurringConsent = document.getElementById("recurringConsent");
     var tariffCards = Array.from(document.querySelectorAll("#registrationTariffs [data-months]"));
     var originalPrices = tariffCards.map(function (card) { return card.querySelector("strong").textContent; });
     function showTariffPrices(discounts) {
@@ -403,6 +409,7 @@
     async function refreshQuote() {
       clearTimeout(promoTimer);
       var sequence = ++quoteSequence;
+      currentQuote = null;
       promoInvalid = false;
       promoPending = Boolean(promoInput.value.trim());
       updateSubmit();
@@ -426,7 +433,16 @@
         }
         promoHint.className = "mt-2 text-sm text-green-700";
         if (!selectedMonths) return;
-        document.getElementById("purchaseTotal").textContent = "К оплате: " + data.quote.amount.toLocaleString("ru-RU") + " ₽";
+        currentQuote = data.quote;
+        recurringConsent.checked = false;
+        if (!currentQuote.recurringAvailable) {
+          document.getElementById("purchaseTotal").textContent = "К оплате: " + currentQuote.amount.toLocaleString("ru-RU") + " ₽";
+          return;
+        }
+        var estimatedDate = new Date(Date.now() + 7 * 86400 * 1000).toLocaleDateString("ru-RU");
+        var first = data.quote.trialAvailable ? "Сегодня: 0 ₽. Через 7 дней после привязки, ориентировочно " + estimatedDate + ": " : "После привязки счёта: ";
+        document.getElementById("purchaseTotal").textContent = first + data.quote.amount.toLocaleString("ru-RU") + " ₽; далее каждые " + selectedMonths + " мес. — " + data.quote.baseAmount.toLocaleString("ru-RU") + " ₽. Точную дату покажем в кабинете.";
+        document.getElementById("recurringTermsText").textContent = "Согласен привязать счёт СБП и оформить подписку с автопродлением. " + (data.quote.trialAvailable ? "Первые 7 дней бесплатны. " : "Пробный период уже использован; первое списание — после привязки. ") + "Промокод действует только на первое списание. Отменить автопродление можно в кабинете до списания.";
       } catch (error) {
         if (sequence !== quoteSequence) return;
         promoInvalid = Boolean(promoInput.value.trim());
@@ -443,6 +459,8 @@
     }
     promoInput.addEventListener("input", function () {
       quoteSequence++;
+      currentQuote = null;
+      recurringConsent.checked = false;
       referralCode = "";
       document.getElementById("purchaseTotal").textContent = "";
       showTariffPrices(null);
@@ -504,14 +522,22 @@
       if (!token && passwordInput.value.length < 8) missing.push("пароль");
       if (!hasDevices && !deviceNameInput.value.trim()) missing.push("название подключения");
       if (!selectedMonths) missing.push("тариф");
-      submitButton.disabled = isSubmitting || promoPending || promoInvalid || missing.length > 0;
+      var recurring = currentQuote && currentQuote.recurringAvailable;
+      document.getElementById("recurringTerms").classList.toggle("hidden", !recurring);
+      document.getElementById("paymentHelp").textContent = recurring
+        ? "Привязка счёта бесплатна. После подтверждения в банке вернитесь в кабинет."
+        : "Оплата через СБП. Перед подтверждением проверьте сумму и условия.";
+      if (!isSubmitting) submitButton.textContent = recurring ? "Привязать счёт и начать" : "Перейти к оплате";
+      if (recurring && !recurringConsent.checked) missing.push("согласие на автопродление");
+      submitButton.disabled = isSubmitting || promoPending || promoInvalid || !currentQuote || missing.length > 0;
       if (promoPending || promoInvalid) {
         readiness.textContent = promoPending ? "Проверяем промокод…" : "Исправьте или удалите промокод";
         return;
       }
-      readiness.textContent = missing.length ? "Осталось заполнить: " + missing.join(", ") : "Всё готово — можно перейти к оплате";
+      readiness.textContent = missing.length ? "Осталось заполнить: " + missing.join(", ") : (recurring ? "Всё готово — можно привязать счёт" : "Всё готово — можно перейти к оплате");
       readiness.className = "text-xs text-center mt-3 " + (missing.length ? "text-slate-500" : "text-green-700 font-semibold");
     }
+    recurringConsent.addEventListener("change", updateSubmit);
 
     async function checkUsername(value) {
       checkedUsername = "";
@@ -574,7 +600,7 @@
         button.classList.toggle("active", button.getAttribute(attribute) === value);
         button.setAttribute("aria-pressed", button.getAttribute(attribute) === value ? "true" : "false");
       });
-      if (attribute === "data-months") { selectedMonths = value; refreshQuote(); }
+      if (attribute === "data-months") { selectedMonths = value; recurringConsent.checked = false; refreshQuote(); }
       updateSubmit();
     }
 
@@ -655,9 +681,15 @@
         document.getElementById("registrationTariffs").scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
+      if (!currentQuote || isSubmitting) return;
+      var quote = currentQuote;
+      if (quote.recurringAvailable && !recurringConsent.checked) {
+        showMessage("Подтвердите условия автопродления", "error");
+        return;
+      }
       isSubmitting = true;
       updateSubmit();
-      submitButton.textContent = "Готовим оплату…";
+      submitButton.textContent = quote.recurringAvailable ? "Готовим привязку…" : "Готовим оплату…";
       try {
         if (!token) {
           var created = await request("/accounts", {
@@ -671,13 +703,22 @@
         }
         localStorage.setItem(NAME_KEY, accountUsername);
         localStorage.setItem("topvpn_onboarding", JSON.stringify({ username: accountUsername, months: selectedMonths, deviceName: deviceNameInput.value.trim() }));
-        var payment = await request("/payments", {
+        var order = { months: Number(selectedMonths), deviceName: deviceNameInput.value.trim(), promoCode: promoInput.value.trim(), referralCode: referralCode };
+        if (quote.recurringAvailable) {
+          order.deviceName = order.deviceName || "Основное подключение";
+          order.consent = true;
+          order.expectedFirstAmount = quote.amount;
+          order.expectedRegularAmount = quote.baseAmount;
+          order.expectedTrialAvailable = quote.trialAvailable;
+        }
+        var payment = await request(quote.recurringAvailable ? "/recurring" : "/payments", {
           method: "POST",
           headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
-          body: JSON.stringify({ months: Number(selectedMonths), deviceName: deviceNameInput.value.trim(), promoCode: promoInput.value.trim(), referralCode: referralCode })
+          body: JSON.stringify(order)
         });
-        if (!payment.payUrl) throw new Error("missing_pay_url");
-        window.location.assign(payment.payUrl);
+        var payUrl = quote.recurringAvailable ? payment.subscription && payment.subscription.payUrl : payment.payUrl;
+        if (!payUrl) throw new Error("missing_pay_url");
+        window.location.assign(payUrl);
       } catch (error) {
         if (error.code === "username_taken") {
           checkedUsername = "";
@@ -685,7 +726,6 @@
         } else {
           showMessage(error.message || "Не удалось открыть оплату. Попробуйте ещё раз", "error");
         }
-        submitButton.textContent = "Перейти к оплате";
         isSubmitting = false;
         updateSubmit();
       }
