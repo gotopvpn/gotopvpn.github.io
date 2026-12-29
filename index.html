@@ -439,7 +439,7 @@
           document.getElementById("purchaseTotal").textContent = "К оплате: " + currentQuote.amount.toLocaleString("ru-RU") + " ₽";
           return;
         }
-        document.getElementById("purchaseTotal").textContent = "";
+        document.getElementById("purchaseTotal").textContent = data.quote.trialAvailable ? "7 дней бесплатно" : "";
         document.getElementById("recurringTermsText").textContent = "Согласен на автопродление подписки.";
       } catch (error) {
         if (sequence !== quoteSequence) return;
