@@ -439,8 +439,7 @@
           document.getElementById("purchaseTotal").textContent = "К оплате: " + currentQuote.amount.toLocaleString("ru-RU") + " ₽";
           return;
         }
-        var first = data.quote.trialAvailable ? "Сегодня: 0 ₽. После бесплатного периода: " : "После привязки счёта: ";
-        document.getElementById("purchaseTotal").textContent = first + data.quote.amount.toLocaleString("ru-RU") + " ₽; далее каждые " + selectedMonths + " мес. — " + data.quote.baseAmount.toLocaleString("ru-RU") + " ₽. Точную дату покажем в кабинете.";
+        document.getElementById("purchaseTotal").textContent = "";
         document.getElementById("recurringTermsText").textContent = "Согласен привязать счёт СБП и оформить подписку с автопродлением. " + (data.quote.trialAvailable ? "Первые 7 дней бесплатны. " : "Пробный период уже использован; первое списание — после привязки. ") + "Промокод действует только на первое списание. Отменить автопродление можно в кабинете до списания.";
       } catch (error) {
         if (sequence !== quoteSequence) return;
