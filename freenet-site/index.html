@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TopVPN — быстрый VPN на AmneziaWG. Блокируем рекламу и трекеры на сайтах.">
+  <title>TopVPN — быстрый VPN</title>
+  <style>
+    :root{color-scheme:light;--ink:#15213a;--muted:#52627a;--blue:#2459d3;--line:#dbe3ef;--bg:#f4f7fb}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:var(--blue);font-weight:650;text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(100% - 32px,980px);margin:auto}
+    nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:24px;font-weight:850;letter-spacing:-.04em}
+    .navlinks{display:flex;gap:22px;align-items:center}.hero{padding:70px 28px 76px;border-radius:0 0 42px 42px;background:linear-gradient(135deg,#0ea5e9,#2563eb 55%,#1e40af);color:white;text-align:center}
+    h1{max-width:760px;margin:0 auto 14px;font-size:clamp(36px,7vw,60px);line-height:1.08;letter-spacing:-.045em}.hero p{max-width:660px;margin:0 auto 26px;font-size:20px;opacity:.94}
+    .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:14px;background:white;color:#1648b4}.btn.secondary{color:white;background:#ffffff1c;border:1px solid #ffffff77}
+    .chips{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:25px}.chip{padding:7px 13px;border:1px solid #ffffff44;border-radius:999px;background:#ffffff18;font-size:14px;font-weight:650}
+    main{padding:46px 0}.section-title{text-align:center;margin:0 0 22px;font-size:30px;letter-spacing:-.03em}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{padding:22px;background:white;border:1px solid var(--line);border-radius:22px}.card h3{margin:0 0 7px;font-size:20px}.card p{margin:0;color:var(--muted)}.icon{font-size:26px;margin-bottom:10px}
+    .wide{margin-top:22px}.callout{padding:26px;text-align:center;background:#eaf1ff;border:1px solid #d4e0fb;border-radius:22px}.callout p{color:var(--muted);margin:6px 0 18px}
+    footer{padding:24px 0 38px;border-top:1px solid var(--line);color:var(--muted);text-align:center;font-size:14px}.footlinks{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin-bottom:10px}
+    @media(max-width:700px){.navlinks{gap:12px}.navlinks a:nth-child(-n+2){display:none}.hero{padding:52px 20px 58px;border-radius:0 0 30px 30px}.grid{grid-template-columns:1fr}.card{padding:20px}.wrap{width:min(100% - 24px,980px)}}
+  </style>
+</head>
+<body>
+  <nav class="wrap" aria-label="Основная навигация">
+    <a class="brand" href="./">TopVPN</a>
+    <div class="navlinks"><a href="#about">О сервисе</a><a href="#platforms">Приложения</a><a href="https://topvpn.site/account/">Кабинет</a></div>
+  </nav>
+  <header class="hero">
+    <h1>Быстрый современный VPN</h1>
+    <p>Доступ к привычным сайтам и приложениям. Блокируем рекламу и трекеры на сайтах.</p>
+    <div class="actions"><a class="btn" href="https://topvpn.site/">Тарифы и подключение</a><a class="btn secondary" href="https://topvpn.site/support/">Поддержка</a></div>
+    <div class="chips"><span class="chip">AmneziaWG 3.1</span><span class="chip">До пяти устройств</span><span class="chip">Android · iOS · Windows · macOS · Linux</span></div>
+  </header>
+  <main class="wrap">
+    <section id="about">
+      <h2 class="section-title">Как начать</h2>
+      <div class="grid">
+        <article class="card"><div class="icon">🧾</div><h3>Выберите тариф</h3><p>Откройте основной сайт, создайте аккаунт и выберите срок подписки.</p></article>
+        <article class="card"><div class="icon">🔑</div><h3>Получите ключ</h3><p>После активации доступ и ключ подключения появятся в личном кабинете.</p></article>
+        <article class="card"><div class="icon">🚀</div><h3>Подключитесь</h3><p>Установите VPN-клиент для своего устройства и добавьте выданный ключ.</p></article>
+      </div>
+    </section>
+    <section id="platforms" class="wide">
+      <h2 class="section-title">Приложения</h2>
+      <div class="grid">
+        <article class="card"><h3>Android</h3><p>Клиент AmneziaVPN. Ключ можно добавить из личного кабинета.</p></article>
+        <article class="card"><h3>iPhone и iPad</h3><p>Подключение через DefaultVPN с ключом из личного кабинета.</p></article>
+        <article class="card"><h3>Компьютер</h3><p>Доступны клиенты для Windows, macOS и Linux.</p></article>
+      </div>
+    </section>
+    <section class="wide callout">
+      <h2>Регистрация и управление подпиской</h2>
+      <p>Эти функции работают на основном сайте TopVPN. На этой странице нет форм оплаты или входа.</p>
+      <a class="btn" href="https://topvpn.site/">Открыть topvpn.site</a>
+    </section>
+  </main>
+  <footer class="wrap">
+    <div class="footlinks"><a href="privacy/">Политика конфиденциальности</a><a href="offer/">Публичная оферта</a><a href="https://topvpn.site/support/">Поддержка</a></div>
+    TopVPN · Информационная копия сайта в сети Freenet
+  </footer>
+</body>
+</html>
